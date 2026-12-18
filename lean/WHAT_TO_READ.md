@@ -54,8 +54,5 @@ Given Higham's backward-error bound and the rounding bounds as hypotheses on the
 
 ## How this release was checked
 
-- `bash scripts/check.sh` exits with the three lines shown in [README.md](README.md).
-- For each of the 37 theorems, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` (see [AUDIT.md](AUDIT.md) for all 37; `PrintAxioms.lean` prints ten of them). For the two theorems with the floating-point bounds as hypotheses, this concerns the deduction; the hypotheses themselves are not proved.
-- Lean's kernel replay re-checked every declaration of the library.
-- The exported declarations were checked again in seven checker runs, and all seven passed: Lean's kernel in default and paranoid mode, Lean4Lean, con-leche, con-ron, and NanoDa (the bundled version and version 0.4.32, two runs of one implementation).
-- `lake comparator`, in standard mode, in `--paranoid` mode, and in standard mode with NanoDa 0.4.32, ended with `Your solution is okay!` each time.
+- `bash scripts/check.sh` checks `FROZEN_STATEMENTS_SHA256SUMS`, scans all sources, builds `ConnectomeGain`, `RegistrySolution`, and `RegistryChallenge`, and runs `PrintAxioms.lean` confirming all 38 mapped declarations depend strictly on `propext`, `Classical.choice`, and `Quot.sound` (for the two floating-point certificate theorems, this concerns the real-arithmetic deduction given the Higham/rounding hypotheses).
+- Lean's kernel replay (`lake env leanchecker`) and `lake comparator` (configured with `comparator.json` and standalone `nanoda 0.4.32`) verify `ConnectomeGainTarget.connectome_gain_stability_theorems` with zero custom definitions (`definition_names: []`) and standard axioms only.

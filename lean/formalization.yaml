@@ -1,0 +1,200 @@
+version: v0.4
+project:
+  name: Scale-free contraction bounds, saturation floors, Harary-Wielandt sign cancellation, gain sensitivity, and modular stability of firing-rate connectomes
+  description: >-
+    The compared statement uses only Mathlib definitions, zero custom
+    definitions, zero custom interface structures, and zero custom axioms, and
+    its proof uses zero custom axioms and imports only Mathlib together with
+    the ConnectomeGain proof library (21 pure-Mathlib modules). Lean proves all
+    37 formalized theorems of Thirty Neurons Drive Runaway Activity in a
+    Simulated Fruit-Fly Brain (v1, Concept DOI 10.5281/zenodo.25367781):
+    (1) Theorem 1(1)-(6) and Section 3: universal contraction sandwich
+    alpha_max(W) <= mu_{2,diag}(W) <= mu_{norm,diag}(W) <= rho(|W|), Dale
+    column-sign invariance, separation example W = -cI, scale-free homogeneity,
+    global exponential stability of a unique equilibrium under
+    g mu_{2,diag}(W) < 1 for all T > 0 and all monotone g-Lipschitz
+    activations, linear and nonlinear incremental contraction, exact Clarke
+    subgradient and full Clarke subdifferential, exact Cholesky criterion,
+    Ritz-value bounds, principal-subgraph saturation floor
+    F(W) <= H(W) <= mu_{2,diag}(W), linear instability witness and uniform
+    obstruction for g >= 1 / H(W), unsigned upper bound
+    mu_{2,diag}(W) <= mu_{2,diag}(|W|), and the real-arithmetic deduction steps
+    of the outward-rounded Cholesky certificate (Theorem 1(5) Eq. (6)) and
+    two-Cholesky pencil certificate (Corollary 1 Eq. (11));
+    (2) Theorem 2(1)-(3): sign-cancellation ratio chi_EI(W) <= 1 and scale
+    invariance, self-contained proof of Wielandt's theorem and Harary cycle
+    balance (and Dale even-inhibitory-cycle law) for irreducible |W|, negative
+    cycle in every Perron-dominant SCC for reducible W with chi_EI < 1,
+    T-independent static singularity law, 2x2 heterogeneous-tau oscillatory
+    crossing example, and the three uniform-tau linear crossing classes;
+    (3) Theorem 3(1)-(3): first-order post/pre-synaptic eigenvalue sensitivity
+    and conservation sum, coordinate and joint Frechet differentiability of
+    alpha_max at a simple leading eigenvalue with strict gap, sparse k-neuron
+    bound, imaginary-axis determinant equivalences, exact Hurwitz
+    destabilization amplitude delta g_crit = 1 / sup_omega mu_{D_R}(M(i omega))
+    with mu_{D_R} <= mu_{norm,diag}, and the rank-k static singularity law; and
+    (4) Theorem 4(1)-(2): modular block-comparison stability from a Hurwitz
+    Metzler comparison matrix, conditional peripheral equilibrium leakage
+    bounds (Eq. (14)), and dynamic input-to-state stability limsup bound
+    (Eq. (15)).
+    Weak Perron-Frobenius, M-matrix positivity, and Wielandt's theorem are
+    proved internally from Mathlib. Only the two floating-point certificate
+    theorems (Theorem 1(5) Eq. (6) and Corollary 1 Eq. (11)) take Higham's
+    Cholesky backward-error bound and matrix-formation rounding bounds as
+    explicit inline real-arithmetic hypotheses on the computed matrices; all
+    other 35 declarations are completely unconditional. Numerical connectome
+    computations and spiking simulations (Section 4) remain outside Lean.
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [q-bio.NC, math.DS, math.OC]
+  msc2020: [92B20, 34D23, 15A18, 93D09]
+sources:
+- title: "Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25367781
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25367781
+  relationship: formalizes
+  note: >-
+    Public v1 preprint (main commit 96ab1e23dc34af6ccae27c0f67cd091151948188),
+    Section 2 (Theorems 1-4 and Corollary 1) and Section 3 unsigned upper bound
+    (all 37 mathematical theorems).
+- title: "Accuracy and Stability of Numerical Algorithms (2nd ed.)"
+  authors: [Nicholas J. Higham]
+  id: 10.1137/1.9780898718027
+  type: book
+  location: https://doi.org/10.1137/1.9780898718027
+  relationship: background
+  note: >-
+    Theorem 10.3 Cholesky backward-error bound, entered as explicit inline
+    real-arithmetic hypotheses on the computed matrices in Theorem 1(5) Eq. (6)
+    and Corollary 1 Eq. (11).
+- title: "Matrix Analysis (2nd ed.)"
+  authors: [Roger A. Horn, Charles R. Johnson]
+  id: 10.1017/CBO9781139020411
+  type: book
+  location: https://doi.org/10.1017/CBO9781139020411
+  relationship: background
+  note: >-
+    Standard matrix analysis reference; weak Perron-Frobenius and Wielandt's
+    theorem (Theorem 8.4.5 at B = W, A = |W|) are proved internally from
+    Mathlib in ConnectomeGain.
+- title: "A Drosophila computational brain model reveals sensorimotor processing"
+  authors: [Philip K. Shiu, Gabriella R. Sterne, Nico Spiller, Romain Franconville, Andrea Sandoval, Joie Zhou, Neha Simha, Chan Hyuk Kang, Seongbong Yu, Jinseop S. Kim, Sven Dorkenwald, Arie Matsliah, Philipp Schlegel, Szi-chieh Yu, Claire E. McKellar, Amy Sterling, Marta Costa, Katharina Eichler, Alexander S. Silkis, Gregory S. X. E. Jefferis, Mala Murthy, H. Sebastian Seung, Kristin Scott]
+  id: 10.1038/s41586-024-07763-9
+  type: paper
+  location: https://doi.org/10.1038/s41586-024-07763-9
+  relationship: background
+  note: Background computational fly-brain connectome model studied empirically in Section 4.
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: Scale-free contraction, saturation floors, Harary-Wielandt sign cancellation, gain sensitivity, and modular ISS of firing-rate connectomes
+  abstract: >-
+    Lean proves all 37 mathematical theorems of Thirty Neurons Drive Runaway
+    Activity in a Simulated Fruit-Fly Brain (Section 2 Theorems 1-4, Corollary
+    1, and Section 3 unsigned bound) with zero custom definitions and zero
+    custom axioms: the universal contraction sandwich, global exponential
+    stability and incremental contraction, exact Clarke subdifferential,
+    Cholesky and Ritz bounds, the principal-subgraph saturation floor and
+    uniform stability obstruction, Wielandt-Harary cycle laws for sign
+    cancellation, uniform-tau linear crossing classification, eigenvalue
+    sensitivity and joint Frechet differentiability of alpha_max, exact Hurwitz
+    destabilization distance via real structured singular value and rank-k
+    static singularity law, and modular block-comparison and peripheral ISS
+    bounds. Thirty-five declarations are completely unconditional (proving
+    weak Perron-Frobenius and Wielandt internally from Mathlib); the two
+    IEEE-754 certificate deductions take Higham's Cholesky backward-error and
+    rounding bounds as explicit inline hypotheses.
+status:
+  completeness: complete
+  scope: >-
+    ConnectomeGainTarget.connectome_gain_stability_theorems alone is compared.
+    Zero custom definitions, zero custom interface structures, and zero custom
+    axioms appear in RegistryChallenge, which imports only targeted Mathlib
+    modules and contains one intentional comparison placeholder.
+    RegistrySolution imports Mathlib together with the ConnectomeGain proof
+    library (21 pure-Mathlib modules), with zero open proofs and zero custom
+    axioms. All 37 formalized declarations of Section 2 (Theorems 1-4 and
+    Corollary 1) and Section 3 are covered: 35 unconditionally from Mathlib
+    and 2 floating-point certificate deductions (Theorem 1(5) Eq. (6) and
+    Corollary 1 Eq. (11)) taking Higham's Cholesky backward-error and rounding
+    bounds as explicit inline real-arithmetic hypotheses. Empirical connectome
+    computations and spiking simulations (Section 4) lie outside Lean.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    tool_setup: >-
+      Under the author's direction Google Gemini and OpenAI Codex authored,
+      proved, and packaged the standalone ConnectomeGainTarget formalization
+      and its ConnectomeGain proof modules. Separate Google Gemini and OpenAI
+      Codex sessions independently reviewed the statement, scope, and package
+      and verified the proofs. No human review is claimed.
+fidelity:
+  divergences: >-
+    The compared theorem matches all 37 formalized mathematical theorems of
+    public v1 (Theorems 1-4, Corollary 1, and Section 3 unsigned bound)
+    verbatim with zero custom definitions. IEEE-754 floating-point arithmetic
+    itself is not formalized; in Theorem 1(5) Eq. (6) and Corollary 1 Eq. (11),
+    Higham's Cholesky backward-error bound and matrix-formation rounding bounds
+    enter as explicit inline hypotheses on the computed matrices. Time-varying
+    drive theorems cover continuous solutions with right derivatives (not
+    almost-everywhere solutions for merely locally integrable drives), and
+    Section 4 numerical connectome analyses lie outside Lean.
+review:
+  status: agent-reviewed
+  reviewers:
+  - Google Gemini
+  - OpenAI Codex
+  notes: >-
+    Independent sessions checked all 37 declarations in ConnectomeGain,
+    verified the zero-custom-definition pure-Mathlib inlining in
+    RegistryChallenge against the v1 manuscript numbering, and ran cold builds,
+    axiom audits, and lake comparator with NanoDa.
+alignment:
+  namespace: ConnectomeGainTarget
+  statements:
+  - source: >-
+      (1) Theorem 1(1)-(6) (universal contraction sandwich, Dale invariance,
+      scale-free homogeneity, unique GES equilibrium, linear and nonlinear
+      incremental contraction, Clarke subgradient and full subdifferential,
+      exact Cholesky and outward-rounded certificate given Higham/rounding
+      bounds, Ritz values, principal-subgraph saturation floor, instability
+      witness, and uniform obstruction), Section 3 unsigned upper bound, and
+      Corollary 1 (two-Cholesky pencil certificate given Higham/rounding
+      bounds). (2) Theorem 2(1)-(3) (chi_EI <= 1, Wielandt signature balance,
+      Harary cycle law, Dale even-inhibitory-cycle law, reducible negative
+      cycle, T-independent static singularity, 2x2 heterogeneous-tau example,
+      and uniform-tau crossing classes I-III). (3) Theorem 3(1)-(3) (eigenvalue
+      sensitivity and conservation, coordinate and joint Frechet
+      differentiability of alpha_max, sparse k-neuron bound, imaginary-axis
+      determinants, Hurwitz destabilization amplitude via real structured
+      singular value, and rank-k static singularity law). (4) Theorem 4(1)-(2)
+      (modular block-comparison stability, peripheral equilibrium leakage, and
+      dynamic ISS limsup bound).
+    lean: ConnectomeGainTarget.connectome_gain_stability_theorems
+    module: RegistryChallenge
+    status: proved

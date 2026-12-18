@@ -1,4 +1,5 @@
 paper_claim	paper_lines	lean_declaration	scope_class	scope_notes
+Compared standalone pure-Mathlib target (all 37 mathematical theorems: Theorems 1-4, Corollary 1, and Section 3)	100-261	ConnectomeGainTarget.connectome_gain_stability_theorems	PROVED	Zero-custom-definition pure-Mathlib bundling of all 37 declarations in ConnectomeGain (35 unconditional from Mathlib; 2 floating-point certificate deductions given explicit Higham/rounding hypotheses).
 Theorem 1(1): α_max(W) ≤ μ_{2,diag}(W) ≤ μ_{norm,diag}(W) ≤ ρ(|W|) for every W	100-104	ConnectomeGain.thm1_1_sandwich	PROVED	All three inequalities, complex spectrum, both infima; every real matrix incl. reducible and nilpotent.
 Theorem 1(1): ν̂_D(W diag(s)) = ν̂_D(W) under Dale column-sign flips	105	ConnectomeGain.thm1_1_dale_invariance	PROVED	
 Theorem 1(1): μ_{2,diag} separates from μ_{norm,diag}: W = -cI gives -c vs +c	105	ConnectomeGain.thm1_1_example	PROVED	

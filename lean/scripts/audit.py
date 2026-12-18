@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 # Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE.
-"""Check the axiom dependencies of declarations in CLAIM_MAP.tsv."""
+"""Check the axiom dependencies and source hygiene of ConnectomeGain and ConnectomeGainTarget."""
 
 import argparse
 import csv
+import json
 import os
 from pathlib import Path
 import re
@@ -48,6 +49,9 @@ def scan_sources():
             for match in pattern.finditer(source):
                 line = source.count("\n", 0, match.start()) + 1
                 violations.append(f"{rel}:{line}: {match.group()}")
+    challenge = (ROOT / "RegistryChallenge.lean").read_text(encoding="utf-8")
+    if len(re.findall(r"\bsorry\b", challenge)) != 1:
+        violations.append("RegistryChallenge.lean must contain one comparison placeholder.")
     if violations:
         raise ValueError("Forbidden Lean source constructs:\n" + "\n".join(violations))
 
@@ -81,34 +85,25 @@ def read_claims():
     return locations, mapped, unmapped
 
 
-def library_modules():
-    sources = sorted((ROOT / "ConnectomeGain").rglob("*.lean"))
-    if not sources or not (ROOT / "ConnectomeGain.lean").is_file():
-        raise ValueError("Missing ConnectomeGain library sources")
-    modules = ["ConnectomeGain"]
-    if (ROOT / "RegistrySolution.lean").is_file():
-        modules.append("RegistrySolution")
-    base = ROOT / "ConnectomeGain"
-    for path in sorted(base.rglob("*.lean")):
-        module = ".".join(path.relative_to(ROOT).with_suffix("").parts)
-        if not NAME.fullmatch(module):
-            raise ValueError(f"Invalid module name for {path.relative_to(ROOT)}")
-        modules.append(module)
-    return modules
-
-
 def probe(names):
-    modules = library_modules()
-    targets = ["+" + module for module in modules]
-    subprocess.run(["lake", "--no-cache", "build", *targets], cwd=ROOT, stdout=sys.stderr, check=True)
-    query = "".join(f"import {module}\n" for module in modules)
-    query += "".join(f"#print axioms {name}\n" for name in names)
-    run = subprocess.run(["lake", "env", "lean", "--stdin"], cwd=ROOT,
-                         input=query, stdout=subprocess.PIPE, stderr=subprocess.STDOUT,
-                         encoding="utf-8")
+    config = json.loads((ROOT / "comparator.json").read_text())
+    if config["theorem_names"] != [
+        "ConnectomeGainTarget.connectome_gain_stability_theorems"
+    ]:
+        raise ValueError("Expected the exact ConnectomeGainTarget comparison theorem.")
+    if config["theorem_names"][0] not in names or len(names) != 38:
+        raise ValueError("The claim map must cover the target and 37 supporting declarations.")
+    run = subprocess.run(
+        ["lake", "env", "lean", "PrintAxioms.lean"],
+        cwd=ROOT,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.STDOUT,
+        encoding="utf-8",
+    )
     if run.returncode:
         sys.stderr.write(run.stdout)
         run.check_returncode()
+    print(run.stdout, end="")
     reports = {}
     for match in REPORT.finditer(run.stdout):
         name, listing = match.groups()
@@ -119,50 +114,26 @@ def probe(names):
         if extra:
             raise ValueError(f"{name} has unapproved dependencies: {', '.join(sorted(extra))}")
         reports[name] = sorted(axioms)
-    expected = set(names)
-    if reports.keys() != expected:
-        raise ValueError(f"Axiom reports differ from CLAIM_MAP.tsv: missing {sorted(expected - reports.keys())}, "
-                         f"unexpected {sorted(reports.keys() - expected)}")
+    missing = [name for name in names if name not in reports]
+    if missing:
+        raise ValueError("Missing axiom reports for: " + ", ".join(missing))
+    if set(reports) != set(names):
+        raise ValueError("Unexpected declarations in PrintAxioms.lean")
     return reports
 
 
-def markdown(reports, locations, mapped, unmapped):
-    lines = ["# Kernel axiom audit", "",
-             f"Lean reported dependencies for {len(reports)} distinct declarations in "
-             f"{mapped} mapped rows of CLAIM_MAP.tsv. Rows without a declaration: {unmapped}.", "",
-             "The permitted kernel axioms are `propext`, `Classical.choice` and `Quot.sound`. "
-             "CLAIM_MAP.tsv describes the scope of each statement.", "",
-             "| Lean declaration | CLAIM_MAP.tsv lines | Kernel axioms |", "| --- | --- | --- |"]
-    for name, axioms in sorted(reports.items()):
-        uses = ", ".join(f"`{a}`" for a in axioms) or "None"
-        references = ", ".join(str(n) for n in sorted(locations[name]))
-        lines.append(f"| `{name}` | {references} | {uses} |")
-    return "\n".join(lines) + "\n"
-
-
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    modes = parser.add_mutually_exclusive_group()
-    modes.add_argument("--scan", action="store_true", help="check sources and claim-map format before building")
-    modes.add_argument("--markdown", action="store_true", help="print the verified audit as Markdown")
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--scan", action="store_true")
     args = parser.parse_args()
+    scan_sources()
     locations, mapped, unmapped = read_claims()
     if args.scan:
-        scan_sources()
-        print("PASS Source scan and claim-map format.")
+        print(f"PASS source scan and CLAIM_MAP syntax ({mapped} mapped, {unmapped} unmapped).")
         return
-    report = markdown(probe(sorted(locations)), locations, mapped, unmapped)
-    if args.markdown:
-        sys.stdout.write(report)
-        return
-    if (ROOT / "AUDIT.md").read_bytes() != report.encode("utf-8"):
-        raise ValueError("AUDIT.md differs from Lean's reports. Inspect python3 scripts/audit.py --markdown")
-    print(f"Audited {len(locations)} distinct declarations across {mapped} mapped rows ({unmapped} unmapped).")
-    print("PASS Published AUDIT.md matches the permitted axiom reports.")
+    reports = probe(sorted(locations))
+    print(f"PASS axiom audit ({len(reports)} declarations, strictly within {sorted(PERMITTED)}).")
 
 
 if __name__ == "__main__":
-    try:
-        main()
-    except (OSError, ValueError, csv.Error, subprocess.CalledProcessError) as error:
-        sys.exit(f"Audit failed: {error}")
+    main()

@@ -1,22 +1,28 @@
-# Lean proofs: scale-free contraction bounds, saturation floors and gain sensitivity in connectome rate models
+<!-- Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see LICENSE. -->
+# Scale-Free Contraction, Saturation Floors, Sign Cancellation, Gain Sensitivity, and Modular Stability of Firing-Rate Connectomes (Lean 4.35.0)
 
-The paper's link is on the [front page of this repository](https://github.com/david44hello/paper_connectome-gain-stability).
+Standalone, zero-custom-definition pure-Mathlib `v4.35.0` formalization of all 37 mathematical theorems of *Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain* ([Concept DOI `10.5281/zenodo.25367781`](https://doi.org/10.5281/zenodo.25367781)).
 
-This folder proves in Lean 4, with Lean's mathematical library, the mathematical theorems of the paper (Theorems 1–4 and Corollary 1, Section 2) for firing-rate networks `T ẋ = −x + W φ(x) + I(t)` with arbitrary positive time constants and arbitrary monotone `g`-Lipschitz activations: the contraction sandwich `α_max(W) ≤ μ_{2,diag}(W) ≤ μ_{norm,diag}(W) ≤ ρ(|W|)`; global exponential stability and incremental contraction; the exact Cholesky criterion, the Clarke subdifferential and the real-arithmetic step of the floating-point certificates; the saturation floor `F(W) ≤ 𝓗(W) ≤ μ_{2,diag}(W)` and its instability witness; the sign-cancellation ratio and its cycle characterization; the gain-sensitivity, structured-singular-value and rank-`k` static singularity laws; and the modular and peripheral input-to-state bounds. Every theorem uses only Lean's three standard axioms. The Perron–Frobenius and Wielandt theorems that the paper cites are proved here. Floating-point arithmetic is outside the formalization: in the two certificate theorems, the backward-error and rounding bounds enter as explicit hypotheses. The paper's numerical results on connectome data are not formalized.
+## Quick Verification
 
-What is proved, and what is outside the formalization: [WHAT_TO_READ.md](WHAT_TO_READ.md).
+From this `lean/` directory (with Lean `v4.35.0` via `elan` and Mathlib `v4.35.0` fetched):
 
-## How to verify
+```bash
+bash scripts/check.sh
+```
 
-1. Install Lean's toolchain manager `elan`: <https://lean-lang.org/install/>.
-2. In this folder, run
+This checks:
+1. `sha256sum -c FROZEN_STATEMENTS_SHA256SUMS` (frozen statements, proof modules, claim map, axiom probe, and comparator config).
+2. `python3 -B scripts/audit.py --scan` (zero forbidden constructs across all `.lean` files; sole intentional `sorry` in `RegistryChallenge.lean`).
+3. `lake build ConnectomeGain RegistrySolution RegistryChallenge` (cold compilation in `module` mode).
+4. `python3 -B scripts/audit.py` (`lake env lean PrintAxioms.lean` confirming all 38 mapped declarations depend strictly on `[propext, Classical.choice, Quot.sound]`).
 
-       bash scripts/check.sh
+## Layout
 
-   It fetches the compiled Mathlib library, builds every proof, checks the hashes of the frozen statement files, and compares the axioms that Lean reports for each theorem with [AUDIT.md](AUDIT.md). It ends with these lines:
+- `RegistryChallenge.lean` — Zero-custom-definition pure-Mathlib target theorem `ConnectomeGainTarget.connectome_gain_stability_theorems` (sole intentional `sorry`).
+- `RegistrySolution.lean` — Complete proof of `ConnectomeGainTarget.connectome_gain_stability_theorems` from `ConnectomeGain`.
+- `comparator.json` — Comparator specification (`definition_names: []`, `enable_nanoda: true`, standard axioms only).
+- `ConnectomeGain/` — Pure-Mathlib library (`Defs/Basic.lean`, `Paper/Statements.lean`, and 19 proof modules covering Theorems 1–4, Corollary 1, and Section 3).
+- `CLAIM_MAP.tsv`, `PrintAxioms.lean`, `FROZEN_STATEMENTS_SHA256SUMS`, `formalization.yaml`, `WHAT_TO_READ.md`.
 
-       Audited 37 distinct declarations across 37 mapped rows (10 unmapped).
-       PASS Published AUDIT.md matches the permitted axiom reports.
-       PASS Build, source scan and mapped declaration audit.
-
-Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
+Copyright (C) Dave Goel 2026--now. Licensed under the Apache License 2.0; see [LICENSE](../LICENSE).
