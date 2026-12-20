@@ -1,11 +1,11 @@
 # Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain
 
 **Author:** Dave Goel ([ORCID 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))  
-**Release:** `v1` (December 17, 2026; Zenodo registration: December 18, 2026 UTC)  
-**Preprint:** [Zenodo (`v1`): 10.5281/zenodo.25367782](https://doi.org/10.5281/zenodo.25367782) · [latest version: 10.5281/zenodo.25367781](https://doi.org/10.5281/zenodo.25367781)  
-**Lean 4 formalization (`v1`):** https://github.com/david44hello/paper_connectome-gain-stability/tree/v1/lean
+**Release:** `v2` (December 20, 2026; wording update, mathematics and Lean source unchanged from `v1`)  
+**Preprint:** [Zenodo (`v2`): 10.5281/zenodo.25454818](https://doi.org/10.5281/zenodo.25454818) · [Zenodo (`v1`): 10.5281/zenodo.25367782](https://doi.org/10.5281/zenodo.25367782) · [latest version: 10.5281/zenodo.25367781](https://doi.org/10.5281/zenodo.25367781)  
+**Lean 4 formalization (`v1`/`v2`, unchanged):** https://github.com/david44hello/paper_connectome-gain-stability/tree/v1/lean
 
-This repository contains the frozen manuscript (`v1`), public LaTeX source with figures and bibliography, the companion computational replay archive (`connectome_stability_archive.tar.gz`), and the Lean 4 formalization companion (`lean/` and `comparator/`) for *Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain*.
+This repository contains the frozen manuscript (`v2`), public LaTeX source with figures and bibliography, the companion computational replay archive (`connectome_stability_archive.tar.gz`), and the Lean 4 formalization companion (`lean/` and `comparator/`, unchanged from `v1`) for *Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain*.
 
 ## Summary
 
@@ -15,18 +15,18 @@ For firing-rate models `T ẋ = −x + W φ(x) + I` with unknown positive time c
 
 | Path | Description |
 | --- | --- |
-| `paper/connectome_gain_stability_v1.pdf` | Frozen `v1` manuscript PDF (25 pages) |
-| `paper/connectome_gain_stability.tex` | Public LaTeX source for `v1` |
+| `paper/connectome_gain_stability_v2.pdf` | Frozen `v2` manuscript PDF (25 pages; MD5 `0a3846914a7bbbae7b80681911e70c0b`) |
+| `paper/connectome_gain_stability_v2.tex` | Public LaTeX source for `v2` (MD5 `e246fb716e883e4dc70d87f1d99e33f4`) |
 | `paper/refs.bib` | Public BibTeX bibliography |
 | `paper/figures/` | Four vector figure PDFs |
 | `connectome_stability_archive.tar.gz` | Companion computational replay archive (`7.4 MiB`, MD5 `83d5f2557444f4c12888f0854b73feb7`: analysis code, JSON result artifacts, figures, and `40/40` `SHA256SUMS.txt`) |
-| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`37` mapped declarations across `21` `.lean` files, `0` custom axioms) |
-| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`) |
+| `lean/` | Pure-Mathlib Lean 4 (`v4.35.0`) formalization (`37` mapped declarations across `21` `.lean` files, `0` custom axioms; byte-identical to `v1`) |
+| `comparator/` | Sandboxed `lake comparator` challenge file (`Challenge.lean`), configuration (`comparator.json`), and verification guide (`nanoda 0.4.32`; byte-identical to `v1`) |
 | `SHA256SUMS` | SHA-256 checksums for all repository files (manuscript, source, figures, bibliography, companion archive, Lean/comparator files, and metadata) |
 
 ## Lean 4 Verification Scope
 
-- **Scope (`37` mapped declarations: `35` proved directly — including Perron–Frobenius, M-matrix positivity, Wielandt's theorem, exact Hurwitz destabilization distance, and joint Fréchet differentiability — and `2` proved given explicit Higham Cholesky backward-error and rounding-bound hypotheses, `0` custom axioms; Section 4 numerical connectome analyses remain in paper):** We verify in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`), checked with `lake comparator` using `nanoda 0.4.32`, the main mathematical results of Section 2 (Theorems 1–4 and Corollary 1). The floating-point steps of Theorem 1(5) and Corollary 1 enter as explicit hypotheses (Higham's backward-error bound and rounding bounds); the time-varying-drive statements are proved for continuous solutions with right derivatives; the eigenvalue-drift formula of Theorem 3(1) is proved for a supplied differentiable eigenpair branch (the derivative of the spectral abscissa itself is proved); and the numerical results of Section 4 remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), [`lean/WHAT_TO_READ.md`](lean/WHAT_TO_READ.md), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
+The main results are verified in Lean 4 given the stated hypotheses described next, checked with `lake comparator` using `nanoda 0.4.32` (zero custom axioms; `37` mapped declarations across `21` `.lean` files: `35` proved directly—including Perron–Frobenius, M-matrix positivity, Wielandt's theorem, exact Hurwitz destabilization distance, and joint Fréchet differentiability—and `2` proved given explicit Higham Cholesky backward-error and rounding-bound hypotheses). Specifically, the main mathematical results of Section 2 (Theorems 1–4 and Corollary 1) are proved in Lean 4 (`v4.35.0`, Mathlib `v4.35.0`). The floating-point steps of Theorem 1(5) and Corollary 1 enter as explicit hypotheses; the time-varying-drive statements are proved for continuous solutions with right derivatives; the eigenvalue-drift formula of Theorem 3(1) is proved for a supplied differentiable eigenpair branch (the derivative of the spectral abscissa itself is proved); and the numerical results of Section 4 remain outside the formalization. See [`lean/README.md`](lean/README.md), [`lean/CLAIM_MAP.tsv`](lean/CLAIM_MAP.tsv), and [`comparator/README.md`](comparator/README.md) for verification instructions and theorem-by-theorem mappings.
 
 ## How to Verify
 
