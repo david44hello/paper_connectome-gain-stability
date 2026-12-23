@@ -1,0 +1,218 @@
+version: v0.4
+project:
+  name: >-
+    Scale-free contraction bounds, saturation floors, Harary-Wielandt sign cancellation, gain sensitivity, and modular stability of firing-rate connectomes
+  description: >-
+    One compared statement with all numbered results of the paper: Theorems 1 to 4, Corollary 1, and the bound
+    for |W| in Section 3. Every notion of the paper is an abbreviation inside the statement, written with
+    Mathlib only. The model is T x' = -x + W phi(x) + I(t) for n >= 1 neurons, with a real matrix W, positive
+    time constants T = diag(tau), and activations phi_i whose difference quotients lie in [0, g], g > 0. A
+    solution on [0, infinity) is continuous and has the right derivative at every time. alpha_max is the
+    largest real part of an eigenvalue, rho the spectral radius, |W| the entrywise modulus. For a positive
+    diagonal D let W_D = D W D^-1, let muhat_D(W) be the largest eigenvalue of its symmetric part sym(W_D) and
+    nuhat_D(W) its spectral norm. mu_diag(W) and mu_norm(W) are their infima over D. (Theorem 1) alpha_max(W)
+    <= mu_diag(W) <= mu_norm(W) <= rho(|W|) for every W. Changes of column signs do not change nuhat_D, and W
+    = -cI with c > 0 has mu_diag = -c and mu_norm = c. A positive factor of W multiplies alpha_max and
+    mu_diag, so it does not change a ratio of two values of mu_diag with a nonzero denominator. If g
+    mu_diag(W) < 1, then for every constant drive, all time constants and all activations there is exactly one
+    equilibrium x*, every initial state has a solution on [0, infinity), and every solution obeys |x(t) - x*|
+    <= C exp(-kappa t) |x(0) - x*| with positive constants C and kappa that do not depend on the solution. Two
+    solutions with the same time-dependent drive approach each other exponentially, for phi(s) = g s if g
+    mu_diag(W) < 1, and for all activations if g mu_norm(W) < 1. The Clarke subdifferential of x -> muhat_D(W)
+    with D = diag(exp(x)) is the convex hull of the vectors v_k ((W_D v)_k - (W_D^T v)_k) over the unit top
+    eigenvectors v of sym(W_D). muhat_D(W) < mu holds exactly if mu I - sym(W_D) has a Cholesky factor with
+    positive pivots. For a symmetric matrix and a unit Ritz vector the Ritz value is at most the largest
+    eigenvalue, and some eigenvalue lies within the norm of the residual. Let H(W) be the largest alpha_max of
+    a nonempty principal submatrix, and F(W) the largest of alpha_max(W), rho(W_EE) and alpha_max(W_II) for a
+    set E whose block is nonnegative and any set I, where an empty set gives no term. Then F(W) <= H(W) <=
+    mu_diag(W). If H(W) > 0 and g >= 1/H(W), there is an admissible activation, with all time constants 1 and
+    no drive, for which no point attracts every solution. The linear witness on a maximizing set has an
+    eigenvalue with real part -1 + g H(W): for H(W) > 0 this mode grows if g > 1/H(W), and it does not decay
+    if g = 1/H(W). (Section 3) muhat_D(W) <= muhat_D(|W|) and mu_diag(W) <= mu_diag(|W|). (Certificates)
+    Computer arithmetic is not modelled. The certified bound for muhat_D(W) in Eq. (6) and the certificate
+    with two Cholesky factors in Corollary 1, Eq. (11), are proved given the rounding bounds for the computed
+    matrices as hypotheses: Higham's backward error bound for the factors, and a bound for the error in
+    forming the matrices. The conclusion of Corollary 1 is a positive definite matrix P, alpha_max(W) < U_L,
+    and for every g in (0, 1/U_L], or every g > 0 if U_L <= 0, a solution of tau z' = (-I + gW) z for every
+    initial state and exponential decay of all solutions. (Theorem 2) For rho(|W|) > 0 let chi(W) =
+    alpha_max(W)/rho(|W|). Then chi(W) <= 1, and a positive factor does not change chi. If |W| is irreducible,
+    chi(W) = 1 holds exactly if S W S = |W| for a diagonal matrix S of signs. This is the equality case of
+    Wielandt's theorem for the comparison of W with |W|, with real signs, and not the general theorem with
+    complex phases. Such an S exists exactly if every directed cycle has a positive product of weights. For W
+    = A diag(s) with A >= 0 and signs s this means that every directed cycle has an even number of neurons
+    with s = -1. If W is reducible and chi(W) < 1, there is a cycle with negative product in every strongly
+    connected component C with rho(|W_CC|) = rho(|W|). For all time constants det(T^-1(-I + gW)) = 0 holds
+    exactly if 1/g is a real eigenvalue of W. In a 2 x 2 example with different time constants T^-1(-I + gW)
+    has an eigenvalue i omega, omega != 0, for some g < 1/alpha_max(W). For equal time constants tau,
+    tau^-1(-I + gW) is Hurwitz for all g > 0 if alpha_max(W) <= 0. If alpha_max(W) > 0 is a simple eigenvalue,
+    or the real part of one simple pair, with a strict gap to the other real parts, the matrix is Hurwitz for
+    0 < g < 1/alpha_max(W) and has at g = 1/alpha_max(W) a simple eigenvalue zero, or a simple imaginary pair.
+    (Theorem 3) Let lambda be an eigenvalue of W with right and left eigenvectors v and u, u^T v != 0. Along a
+    given differentiable branch of eigenpairs the derivative in the gain of neuron i is lambda u_i v_i/(u^T
+    v), for changes of row i and of column i, and these numbers add up to lambda. If lambda is simple and
+    leading with a strict gap, alpha_max is differentiable in each gain and in all gains jointly, and its
+    derivatives are the real parts of these numbers. The linear term for changes of at most k gains by at most
+    d is bounded by d times the sum of the k largest absolute sensitivities. Let -I + gW be Hurwitz. The
+    infimum of max |delta_i| over all real diagonal Delta = diag(delta) for which -I + g(I + Delta)W is not
+    Hurwitz is the inverse of the supremum over real omega of the real structured singular value of M(i omega)
+    = gW((1 + i omega)I - gW)^-1. For each real omega the real structured singular value of M(i omega) is at
+    most the infimum of the spectral norm of D M(i omega) D^-1 over positive diagonal D. For Delta with
+    support in a set S, det(-I + g(I + Delta)W) = 0 holds exactly if det(I - Delta_S M_SS(0)) = 0. For one
+    neuron i this says delta M_ii(0) = 1, so there is a root exactly if M_ii(0) != 0 and a positive root
+    exactly if M_ii(0) > 0. For the same change delta > 0 of all gains in S the roots are the inverses of the
+    positive real eigenvalues of M_SS(0). If there is one, the least root is the inverse of the largest one.
+    (Theorem 4) Let the neurons be divided into nonempty modules with positive diagonal scalings D_a such that
+    muhat_{D_a}(W_aa) < 1/g. If the matrix with the diagonal entries muhat_{D_a}(W_aa) - 1/g and the other
+    entries |D_a W_ab D_b^-1| (spectral norm) is Hurwitz, then positive weights of the modules give a scaling
+    D with muhat_D(W) < 1/g, so mu_diag(W) < 1/g and Theorem 1 applies to the whole network. The two bounds
+    for a periphery P with a fixed positive scaling D compare two given states. If g muhat_D(W_PP) < 1, two
+    given equilibria of the periphery with the same own drive and with central rates u and w satisfy Eq. (14),
+    which bounds the weighted differences of their rates and of their states by explicit multiples of the
+    weighted norm of W_PC(u - w). If g nuhat_D(W_PP) < 1, two given solutions with the same own drive and
+    central rates u(t) and w(t) satisfy Eq. (15): the upper limit of the weighted distance of the states is at
+    most (tau_max/tau_min)^(1/2)/(1 - g nuhat_D(W_PP)) times the upper limit of the weighted norm of W_PC(u(t)
+    - w(t)).
+  authors: [Dave Goel]
+  license: Apache-2.0
+  responsible_maintainers: [Dave Goel]
+classification:
+  arxiv: [math.DS, math.OC, math.SP, q-bio.NC]
+  msc2020: [34D23, 93D09, 15A18, 92B20]
+sources:
+- title: "Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain"
+  authors: [Dave Goel]
+  id: 10.5281/zenodo.25367781
+  type: paper
+  location: https://doi.org/10.5281/zenodo.25367781
+  relationship: formalizes
+  note: >-
+    Preprint, first version December 18, 2026. The formalization covers Theorems 1 to 4 and Corollary 1 of Section 2
+    and the bound for |W| in Section 3, with the numbers of version 3. The numerical results of Section 4 are not
+    covered.
+- title: "Accuracy and Stability of Numerical Algorithms, second edition"
+  authors: [Nicholas J. Higham]
+  id: 10.1137/1.9780898718027
+  type: book
+  location: https://doi.org/10.1137/1.9780898718027
+  relationship: background
+  note: >-
+    Theorem 10.3 is the backward error bound for the Cholesky factorization. Its conclusion for the computed
+    matrices is a hypothesis in Eq. (6) and Eq. (11).
+- title: "Matrix Analysis, second edition"
+  authors: [Roger A. Horn, Charles R. Johnson]
+  id: 10.1017/CBO9781139020411
+  type: book
+  location: https://doi.org/10.1017/CBO9781139020411
+  relationship: background
+  note: >-
+    Theorem 8.4.5 is Wielandt's theorem. The case that is used here, W against |W| with real signs, is proved and
+    not assumed.
+- title: "On the notion of balance of a signed graph"
+  authors: [Frank Harary]
+  id: 10.1307/mmj/1028989917
+  type: article
+  location: https://doi.org/10.1307/mmj/1028989917
+  relationship: background
+  note: >-
+    The criterion for signs of cycles in Theorem 2 (2), proved here for directed cycles.
+- title: "New conditions for global stability of neural networks with application to linear and quadratic programming problems"
+  authors: [Mauro Forti, Alberto Tesi]
+  id: 10.1109/81.401145
+  type: article
+  location: https://doi.org/10.1109/81.401145
+  relationship: background
+  note: >-
+    Global stability of neural networks from diagonal stability, the setting of Theorem 1 (3).
+- title: "The complex structured singular value"
+  authors: [Andrew Packard, John Doyle]
+  id: 10.1016/0005-1098(93)90175-S
+  type: article
+  location: https://doi.org/10.1016/0005-1098(93)90175-S
+  relationship: background
+  note: >-
+    The structured singular value of Theorem 3 (3).
+prover:
+  name: Lean
+  version: v4.35.0
+dependencies:
+- name: mathlib
+  version: v4.35.0
+artifacts:
+  lean_root: .
+  lean_toolchain: lean-toolchain
+  lakefile: lakefile.toml
+  lake_manifest: lake-manifest.json
+  challenge_module: RegistryChallenge
+  solution_module: RegistrySolution
+  comparator_config: comparator.json
+  verification_script: scripts/check.sh
+  readme: README.md
+  reading_guide: WHAT_TO_READ.md
+  claim_map: CLAIM_MAP.tsv
+  axiom_probe: PrintAxioms.lean
+  frozen_manifest: FROZEN_STATEMENTS_SHA256SUMS
+summary:
+  title: >-
+    Scale-free contraction bounds, saturation floors, Harary-Wielandt sign cancellation, gain sensitivity, and modular stability of firing-rate connectomes
+  abstract: >-
+    Machine-checked proofs of the theorems on firing-rate networks T x' = -x + W phi(x) + I(t) from a paper on
+    the wiring diagrams of fly and worm brains. Only the weight matrix W and a bound g for the slopes of the
+    activations are known, while the time constants T and the monotone activations phi are arbitrary. A
+    diagonally scaled logarithmic norm mu(W) lies between the largest real part of an eigenvalue of W and the
+    spectral radius of |W|. If g mu(W) < 1, there is exactly one equilibrium for every constant drive, and it
+    is globally exponentially stable. In the other direction let H(W) be the largest real part that an
+    eigenvalue of a principal submatrix of W has. If H(W) > 0 and g >= 1/H(W), some admissible activation has
+    no point that attracts every solution, so no criterion that holds for all activations and time constants
+    can certify global asymptotic stability at such a g. A linear mode does not decay at g = 1/H(W) and grows
+    above it. If |W| is irreducible with positive spectral radius, the largest real part of an eigenvalue of W
+    equals this spectral radius exactly if every directed cycle has a positive product of weights. This
+    contains the equality case of Wielandt's theorem for W and |W|, with real signs. Further results are the
+    derivative of the leading eigenvalue in the gains of single neurons, the infimum of the sizes of the real
+    diagonal changes of the gains that destabilize a stable linear system, a k x k determinant for the static
+    singularities under k changed gains, and stability of a network from a comparison matrix of its modules.
+    For a periphery that is driven by a centre, explicit bounds compare two given equilibria, and two given
+    solutions, under different central input. Two certificates with computed Cholesky factors are proved with
+    the rounding bounds as hypotheses. No other published theorem is assumed. The numerical results of the
+    paper on connectome data are not part of the formalization.
+status:
+  scope: >-
+    The compared statement contains Theorems 1 to 4 and Corollary 1 of the paper and the bound for |W| in
+    Section 3. The floating-point steps of Theorem 1 (5), Eq. (6), and Corollary 1, Eq. (11), are proved given
+    the rounding bounds for the computed matrices as hypotheses. Everything else is proved without a published
+    theorem as a hypothesis. Not formalized are computer arithmetic itself, the data of Section 3, the numerical results
+    of Section 4, the remark in the proof of Theorem 1 (6) that F(W) < H(W) occurs for a 4 x 4 matrix, and
+    the remark in Theorem 3 (3)(b) that an oscillation can come before the static singularity. CLAIM_MAP.tsv
+    and WHAT_TO_READ.md give the details.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: [propext, Classical.choice, Quot.sound]
+automation:
+  methods:
+  - method: agent
+    models: [Claude, Gemini, ChatGPT]
+    tool_setup: "Written with the help of AI: Claude, Gemini and ChatGPT wrote the Lean files."
+fidelity:
+  divergences: >-
+    Solutions are continuous on [0, infinity) with the right derivative at every time. The paper also allows
+    drives that are only locally integrable, with solutions in the sense of almost every time. In Theorem 1
+    (5), Eq. (6), and Corollary 1, Eq. (11), the constants gamma_k and the formulas for the error in forming
+    the matrices do not appear. The statement has numbers for these bounds as hypotheses, and they are asked
+    for quadratic forms, which follows from the bounds for the spectral norm in the paper. In Theorem 1 (6)
+    the sets E and I are more general than the excitatory and the inhibitory neurons of a Dale partition: only
+    W_EE >= 0 is used. In Theorem 3 (1) the formula for the derivative of the eigenvalue is stated along a
+    given differentiable branch of eigenpairs, and the derivative of alpha_max is stated without such a
+    hypothesis. In Theorem 3 (3) the smallest amplitudes are infima with values in [0, infinity], and it is
+    not stated that they are attained. That an oscillation can come before the static singularity in Theorem 3
+    (3)(b) is a remark and is not stated. In Theorem 4 (2) the two equilibria and the two solutions are given,
+    their existence is not stated.
+review:
+  status: agent-reviewed
+  reviewers: [Claude]
+  notes: "Claude compared each Lean statement in this entry with the paper. Lean's kernel and lake comparator checked the proofs."
+alignment:
+  namespace: ConnectomeGainTarget
+  statements:
+  - source: "Theorems 1 to 4 and Corollary 1, Section 2, and the bound for |W| in Section 3."
+    lean: ConnectomeGainTarget.connectome_gain_stability_theorems
+    module: RegistryChallenge
+    status: proved
