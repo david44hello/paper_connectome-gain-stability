@@ -6,7 +6,7 @@ authors:
   - family-names: "Goel"
     given-names: "Dave"
     orcid: "https://orcid.org/0009-0008-7568-1943"
-version: "2"
+version: "v4"
 date-released: "2026-12-20"
 repository-code: "https://github.com/david44hello/paper_connectome-gain-stability"
 license: "Apache-2.0"

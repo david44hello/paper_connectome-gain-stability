@@ -1,14 +1,14 @@
 # Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain
 
 **Author:** Dave Goel ([ORCID: 0009-0008-7568-1943](https://orcid.org/0009-0008-7568-1943))
-**Version:** v3
+**Version:** v4
 **Permanent record:** https://mathpreprints.org/EFTVL.EXMIV
-**Zenodo DOI (v3):** https://doi.org/10.5281/zenodo.25531111
+**Zenodo DOI (v3):** https://doi.org/10.5281/zenodo.25549541
 **Zenodo Concept DOI (all versions):** https://doi.org/10.5281/zenodo.25367781
 **Hexagon preprint:** https://hexagonmath.org/2612.05127
 **Timestamp proofs:** https://github.com/david44hello/paper_connectome-gain-stability/tree/main/timestamps
 
-[Read the v3 paper](paper/connectome_gain_stability_v3.pdf) · [v3 LaTeX source](paper/connectome_gain_stability_v3.tex)
+[Read the v3 paper](paper/connectome_gain_stability_v4.pdf) · [v3 LaTeX source](paper/connectome_gain_stability_v4.tex)
 
 ## Abstract
 
