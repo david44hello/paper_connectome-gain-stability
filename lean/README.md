@@ -1,3 +1,18 @@
+<!-- LIVE-LINKS-START -->
+**Checked by three separate proof checkers: Lean 4, nanoda and con-ron. Statements compared with Comparator. Registered on Palomar: [PALOMAR-2026-12-24-000235](https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000235&version=1).**
+
+The formalized main theorems are proved, given cited theorems from the literature and a short step of this paper's own proof (inputs and scope exceptions listed below; zero custom Lean axioms).
+
+| Check | What it tells the reader | Result |
+|---|---|---|
+| Lean 4 | every step of the proofs is correct | passed |
+| nanoda and con-ron | two other proof checkers, written independently, agree with Lean | passed |
+| Comparator | the theorems that are proved are exactly the ones we state | passed |
+| Palomar | a public registry of Lean proofs, which ran these checks again | registered December 24, 2026 |
+
+Blog & proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_connectome-gain-stability/
+<!-- LIVE-LINKS-END -->
+
 # Lean 4 formalization: Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain
 
 This folder proves Theorems 1 to 4 and Corollary 1 of the paper, and the bound for |W| in its Section 3.
