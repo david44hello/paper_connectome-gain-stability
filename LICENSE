@@ -7,7 +7,7 @@ Dual-Scope Repository License
 
 2. Lean 4 Formalization Companion, Comparator Configuration, Companion Replay
    Archive (`connectome_stability_archive.tar.gz`), and Repository Documentation
-   (`lean/`, `comparator/`, and root documentation):
+   (`lean/` and root documentation):
    Copyright (C) Dave Goel 2026–now.
    Licensed under the Apache License, Version 2.0 (the "License"); you may not
    use these files except in compliance with the License. You may obtain a copy

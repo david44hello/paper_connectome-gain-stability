@@ -24,6 +24,7 @@ public import ConnectomeGain.Proofs.Incremental
 public import ConnectomeGain.Proofs.StabilityRadius
 public import ConnectomeGain.Proofs.Equilibrium
 public import ConnectomeGain.Proofs.JointGain
+public import ConnectomeGain.Proofs.Existence
 
 /-!
 # The paper's claims

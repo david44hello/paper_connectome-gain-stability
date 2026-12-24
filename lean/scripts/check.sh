@@ -3,6 +3,10 @@
 set -euo pipefail
 cd -- "$(dirname -- "$0")/.."
 
+if [[ ${1:-} == --test ]]; then
+    exec python3 -B scripts/audit.py --test
+fi
+
 for file in lean-toolchain lakefile.toml lake-manifest.json ConnectomeGain.lean CLAIM_MAP.tsv; do
     if [[ ! -s "$file" ]]; then
         echo "Missing or empty release input: $file" >&2

@@ -91,6 +91,6 @@
    "inputRev": "v4.35.0",
    "inherited": true,
    "configFile": "lakefile.toml"}],
- "name": "connectome_gain_stability",
+ "name": "connectome_gain",
  "lakeDir": ".lake",
  "fixedToolchain": false}

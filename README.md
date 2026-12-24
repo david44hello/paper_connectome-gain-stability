@@ -16,12 +16,18 @@ Whole-brain wiring diagrams are now complete, but a wiring diagram omits neurona
 
 ## Lean 4 Verification
 
-Lean 4 source: https://github.com/david44hello/paper_connectome-gain-stability/tree/v1/lean (checked with `lake comparator` using `nanoda` 0.4.32). 35 of 37 checked statements are proved unconditionally (34 statements from Theorems 1–4 and the unsigned-matrix bound in Section 3, with time-varying-drive statements for continuous solutions with right derivatives and the Theorem 3(1) eigenvalue-drift formula for a supplied differentiable eigenpair branch alongside the spectral abscissa derivative), and 2 (the floating-point steps of Theorem 1(5) and Corollary 1) are proved from explicit floating-point backward-error and IEEE-754 rounding bounds (Higham's backward-error bound, and our own bounds for the rounding errors made in forming the matrices) passed as theorem inputs (not formalized in Lean, and not custom Lean axioms). The empirical connectome analyses and numerical results of Section 4 are not formalized in Lean.
+Lean 4 source: https://github.com/david44hello/paper_connectome-gain-stability/tree/main/lean (the main theorems are checked with lake comparator using nanoda 0.4.32). Theorems 1 to 4, Corollary 1 and the bound for |W| in Section 3 are proved in Lean, as one statement that contains all of them. The only inputs from outside are rounding bounds, because computer arithmetic is not modelled: in Theorem 1(5), Eq. (6), and in Corollary 1, Eq. (11), Higham's backward error bound for the computed Cholesky factors and a bound for the error in forming the matrices are hypotheses. In Theorems 1(4) and 4(2) Lean takes given solutions that are continuous and have a right derivative at every time (and in Theorem 4(2) given equilibria, without proving their existence), where the paper allows every locally integrable drive. The formula for the drift of the eigenvalue in Theorem 3(1), Eq. (12), is stated along a given differentiable branch of eigenpairs, while differentiability of the spectral abscissa, with the derivative of Eq. (12), is proved without a branch. In Theorem 3(3), the smallest destabilizing amplitudes are infima; attainment is not stated. Not formalized, besides smaller remarks: the formulas for the rounding errors, the example with F(W) < H(W) in the proof of Theorem 1(6), that an oscillatory crossing can occur before the static one in Theorem 3(3)(b), and the data and numerical results of Sections 3 and 4.
+
+Theorem numbers as in version 4 of the paper.
+
+Palomar entry: https://palomar-registry.org/entry?id=PALOMAR-2026-12-24-000235&version=1
+
+Blog and proof news: https://mathpreprints.org/u/davegoel/lean/repo/paper_connectome-gain-stability/
 
 ## License
 
 - **Manuscript and LaTeX source (`paper/`):** All rights reserved.
-- **Lean 4 formalization (`lean/` on tag `v1`):** Licensed under the Apache License, Version 2.0 (see `LICENSE`).
+- **Lean 4 formalization (`lean/`):** Licensed under the Apache License, Version 2.0 (see `LICENSE`).
 
 <!-- TIMESTAMP_PROOFS_START -->
 ## Cryptographic Timestamp Proofs

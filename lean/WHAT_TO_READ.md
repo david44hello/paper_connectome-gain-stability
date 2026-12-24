@@ -1,61 +1,75 @@
-# What is proved, and what is outside the formalization
+# What to read
 
-The paper studies continuous-time firing-rate networks `T ẋ = −x + W φ(x) + I(t)` on a signed synaptic weight matrix `W`, with arbitrary unknown positive time constants `T = diag(τ)` and arbitrary monotone `g`-Lipschitz activations `φ`. Its mathematical part (Section 2) consists of Theorems 1–4 and Corollary 1: scale-free diagonal contraction bounds and their Cholesky certificates, a principal-subgraph saturation floor, a sign-cancellation ratio and its cycle characterization, gain-sensitivity and static-singularity laws, and modular and peripheral input-to-state stability bounds. Its Section 4 applies these laws numerically to connectome data.
+This guide explains what the Lean files prove about *Thirty Neurons Drive Runaway Activity in a Simulated Fruit-Fly Brain* and where to look.
 
-This folder proves in Lean 4, with Lean's mathematical library, the theorems of Section 2 and one claim of Section 3. [CLAIM_MAP.tsv](CLAIM_MAP.tsv) lists every claim of the paper with its Lean theorem, or the reason it is not formalized.
+## The short version
 
-## How the paper's objects are written in Lean
+1. `RegistryChallenge.lean` has one theorem, `connectome_gain_stability_theorems`, with an open proof. It contains Theorems 1 to 4, Corollary 1 and the bound for $|W|$ of Section 3. It imports Mathlib only.
+2. The statement begins with an abbreviation for every notion of the paper, each with a comment. Then come the parts in the order of the paper, each with its number.
+3. `ConnectomeGain/Paper/Statements.lean` has the same results as separate theorems, with the definitions of `ConnectomeGain/Defs/Basic.lean`. The proofs are in `ConnectomeGain/Proofs/`, and `RegistrySolution.lean` puts them together.
 
-All definitions are in `ConnectomeGain/Defs/Basic.lean`.
+To trust the result, read `RegistryChallenge.lean`. Lean checks the rest.
 
-- **Neurons and matrices.** Neurons are indexed by an arbitrary finite type `ι`; `W : Matrix ι ι ℝ`, with `W i j` the weight from neuron `j` to neuron `i`. Vectors are functions `ι → ℝ`. The Euclidean norm is written out as `nrm2 x = √(x ⬝ᵥ x)`.
-- **Spectra.** `specAbs W` (`α_max`) and `specRad W` (`ρ`) are the largest real part and the largest modulus of the complex eigenvalues of `W`. `absMat W` is `|W|`.
-- **Contraction parameters.** `scaled d W = D W D⁻¹` for `D = diag(d)`. `muHat d W` (`μ̂_D`) is the largest value of `xᵀ H(D) x` on unit vectors, `H(D) = (D W D⁻¹ + (D W D⁻¹)ᵀ)/2`, which is the largest eigenvalue of `H(D)`. `nuHat d W` (`ν̂_D`) is the spectral norm of `D W D⁻¹`. `muDiag W` and `muNorm W` are their infima over positive `d`.
-- **Floors.** `hFloor W` is `𝓗(W)`, the largest `α_max(W_SS)` over nonempty sets `S`. `floorF W E Inh` is `F(W) = max(α_max(W), ρ(W_EE), α_max(W_II))`, omitting an empty block.
-- **Dynamics.** `SlopeBounded g φ` is condition (2). `IsSolution τ W φ I x` says that `x` is continuous on `[0, ∞)` and has, at every `t ≥ 0`, the right derivative `T⁻¹(−x(t) + W φ(x(t)) + I(t))`. This covers every drive for which such solutions exist, for example continuous and right-continuous piecewise-continuous drives.
-- **Gain perturbations.** `resolventM g W ω = gW((1 + iω)I − gW)⁻¹` and `resolventM0 g W = gW(I − gW)⁻¹`. `ssvReal M` is the real structured singular value `μ_{𝒟_ℝ}(M)` and `destabAmp g W` is the infimum of `‖Δ‖_∞` over the `Δ` for which `−I + g(I + Δ)W` has an eigenvalue on the imaginary axis. Both take values in `[0, ∞]`.
-- **Clarke subgradients.** `clarkeDirDeriv f x v` is Clarke's generalized directional derivative, valued in the extended reals, and `IsClarkeSubgradient f x ξ` says `⟨ξ, v⟩ ≤ f°(x; v)` for every `v`.
+## The notions
 
-## What is proved
+The names are those of the compared statement. A name in brackets is the one in the library, if it differs by more than a capital letter.
 
-Using only Lean's three standard axioms (`propext`, `Classical.choice`, `Quot.sound`), for every nonempty finite set of neurons:
+- **Networks.** Neurons are the elements of a finite nonempty type `ι`, and `W i j` is the weight from neuron `j` to neuron `i`. `nrm2` is the Euclidean norm.
+- **Spectra.** `specAbs W` is $\alpha_{\max}(W)$, the largest real part of a complex eigenvalue, `specRad W` is $\rho(W)$, `absMat W` is $|W|$.
+- **Contraction.** `scaled d W` is $DWD^{-1}$ with $D=\mathrm{diag}(d)$, and `symPart` is the symmetric part. `muHat d W` and `nuHat d W` are $\hat\mu_D(W)$ and $\hat\nu_D(W)$ of Eq. (3), `muDiag W` and `muNorm W` their infima over positive $d$, Eq. (4).
+- **Floors.** `hFloor W` is $\mathcal H(W)$, the largest $\alpha_{\max}(W_{SS})$ over nonempty sets S. `floorF W E Inh` is $F(W)$, Eq. (7).
+- **Dynamics.** All time constants are positive, and $g>0$. `slopeBounded g φ` is condition (2): every difference quotient of every $\varphi_i$ lies in $[0,g]$. `isSol τ W φ I x` (`IsSolution`) says that x is continuous on $[0,\infty)$ and has at every $t\ge0$ the right derivative $T^{-1}(-x(t)+W\varphi(x(t))+I(t))$. This covers all drives for which there are such solutions, for example continuous ones. `isEq` (`IsEquilibrium`) is an equilibrium.
+- **Certificates.** `isPosChol L` (`IsPosCholFactor`): L is lower triangular with positive diagonal. `qfBound M c`: $|y^\top My|\le c\,\|y\|_2^2$ for all y.
+- **Clarke subgradients.** `isClarkeSubgrad f x ξ` (`IsClarkeSubgradient`): $\langle\xi,v\rangle\le f^\circ(x;v)$ for every v, where $f^\circ$ is Clarke's directional derivative with values in the extended reals.
+- **Cycles.** `isDirCycle W c` is a directed cycle of distinct neurons, `isSCC W C` a strongly connected component, `chiEI W` is $\alpha_{\max}(W)/\rho(|W|)$.
+- **Gains.** `resM g W ω` and `resM0 g W` (`resolventM`, `resolventM0`) are $M(i\omega)=gW((1+i\omega)I-gW)^{-1}$ and $M(0)$. `ssvReal M` is the real structured singular value $\mu_{\mathcal D_{\mathbb R}}(M)$ and `destabAmp g W` is $\delta g_{\mathrm{crit}}$, an infimum. Both have values in $[0,\infty]$.
 
-- **Theorem 1(1)–(2):** `α_max(W) ≤ μ_{2,diag}(W) ≤ μ_{norm,diag}(W) ≤ ρ(|W|)` for every real `W`; invariance of `ν̂_D` under Dale column-sign flips; `μ_{2,diag}(−cI) = −c` and `μ_{norm,diag}(−cI) = c`; positive homogeneity of `μ_{2,diag}` and `α_max`.
-- **Theorem 1(3):** if `g μ_{2,diag}(W) < 1`, then for every constant input, every `T ≻ 0` and every `φ` obeying (2), there is a unique equilibrium, and every solution converges to it exponentially, with constants independent of the initial state.
-- **Theorem 1(4):** exponential incremental contraction for linear dynamics under `g μ_{2,diag}(W) < 1`, and in `‖D T^{1/2}(x − x̃)‖₂` for nonlinear dynamics under `g ν̂_D(W) < 1`, for any common drive.
-- **Theorem 1(5):** the Clarke subgradient `v ⊙ (W_D v − W_Dᵀ v)` and the full Clarke subdifferential (the convex hull over unit top eigenvectors); the exact Cholesky criterion `μ̂_D(W) < μ` iff `μI − H(D) = LLᵀ` with positive pivots; the Ritz-value bounds.
-- **Theorem 1(6):** `F(W) ≤ 𝓗(W) ≤ μ_{2,diag}(W)`; the linear witness has an eigenvalue with real part `−1 + g𝓗(W)`; for `g ≥ 1/𝓗(W) > 0` some admissible activation leaves no globally attracting point.
-- **Theorem 2:** when `ρ(|W|) > 0`, `χ_EI(W) ≤ 1` and its scale invariance; for irreducible `|W|`, `χ_EI(W) = 1` iff `ΣWΣ = |W|` for a signature `Σ`, iff every directed cycle has positive sign product, and for Dale matrices iff every directed cycle contains an even number of inhibitory neurons; for reducible `W`, `χ_EI(W) < 1` gives a negative cycle in every Perron-dominant strongly connected component; the static singularity law and its independence of `T`; an example, in dimension two, of heterogeneous time constants giving a nonzero imaginary eigenvalue of `T⁻¹(−I + gW)` at a gain below `1/α_max(W)`; the three uniform-`τ` crossing classes.
-- **Theorem 3:** the first-order drift `λ₁uᵢvᵢ/(uᵀv)` along any differentiable eigenpair branch, for post- and pre-synaptic gains, and the conservation identity; at a simple leading eigenvalue with a strict gap, differentiability of `α_max` in each gain and jointly in the gain vector, with derivative the real part of that drift, `Re(λ₁uᵢvᵢ/(uᵀv))`; the sparse `k`-neuron bound; the imaginary-axis determinant equivalences, `δg_crit = 1/sup_ω μ_{𝒟_ℝ}(M(iω))` (an infimum), its equality with the infimum of `‖Δ‖_∞` over gain perturbations that make `−I + g(I + Δ)W` lose Hurwitz stability, and `μ_{𝒟_ℝ} ≤ μ_{norm,diag}`; the rank-`k` static singularity law with its single-neuron and uniform-boost roots.
-- **Theorem 4:** the modular block-comparison bound; the conditional peripheral equilibrium leakage bounds (14); the dynamic input-to-state bound (15).
-- **Section 3:** `μ̂_D(W) ≤ μ̂_D(|W|)` and `μ_{2,diag}(W) ≤ μ_{2,diag}(|W|)`.
+## The parts and their conditions
 
-Given Higham's backward-error bound and the rounding bounds as hypotheses on the computed matrices:
+| Paper | Theorems in the library | Conditions to know |
+| --- | --- | --- |
+| 1 (1), Eq. (5) | `thm1_1_sandwich`, `thm1_1_dale_invariance`, `thm1_1_example` | every real W, reducible ones too |
+| 1 (2) | `thm1_2_scale` | the ratio is stated for a nonzero denominator |
+| 1 (3) | `thm1_3_equiv`, `thm1_3_ges`, `exists_solution` | constant drive, $g\,\mu_{2,\mathrm{diag}}(W)<1$. There is one equilibrium, every initial state has a solution on $[0,\infty)$, and every solution obeys the exponential bound, with constants that do not depend on the solution |
+| 1 (4) | `thm1_4a_linear_incremental`, `thm1_4b_nonlinear_incremental` | two given solutions with the same drive. Linear dynamics: $g\,\mu_{2,\mathrm{diag}}(W)<1$. All activations: $g\,\hat\nu_D(W)<1$ for some D, which exists if $g\,\mu_{\mathrm{norm},\mathrm{diag}}(W)<1$ |
+| 1 (5) | `thm1_5_clarke_subgradient`, `thm1_5_clarke_full`, `thm1_5_cholesky_exact`, `thm1_5_ritz` | exact arithmetic |
+| 1 (5), Eq. (6) | `thm1_5_float_certificate` | the two rounding bounds are hypotheses |
+| 1 (6), Eq. (8) | `thm1_6_floor` | $W_{EE}\ge0$ for the set E |
+| 1 (6), witness | `thm1_6_witness` | with $T=I$, the eigenvalue has real part $-1+g\,\mathcal H(W)$. If $\mathcal H(W)>0$, the mode grows for $g>1/\mathcal H(W)$ and does not decay at $g=1/\mathcal H(W)$ |
+| 1 (6), obstruction | `thm1_6_no_gas` | with $T=I$ and no drive, $\mathcal H(W)>0$ and $g\ge1/\mathcal H(W)$. If $\mathcal H(W)\le0$, nothing is claimed |
+| Section 3 | `sec3_unsigned_upper_bound` | |
+| Corollary 1, Eq. (11) | `cor1_pencil_certificate`, `exists_solution` | the rounding bounds are hypotheses. $g\in(0,1/U_L]$, or every $g>0$ if $U_L\le0$ |
+| 2 (1), (2) | `thm2_1_chi`, `thm2_2_wielandt`, `thm2_2_cycles`, `thm2_2_dale_cycle`, `thm2_2_dale_chi`, `thm2_2_reducible` | $\rho(\lvert W\rvert)>0$. The equalities need an irreducible $\lvert W\rvert$. Dale matrices: $W=A\,\mathrm{diag}(s)$ with $A\ge0$ and $s_j=\pm1$. For the negative cycles $\chi_{EI}(W)<1$ |
+| 2 (3) | `thm2_3a_static`, `thm2_3a_heterogeneous_example`, `thm2_3b_classes` | the classes are for equal time constants. Classes II and III need a simple leading eigenvalue, or a simple leading pair, with a strict gap |
+| 3 (1), Eq. (12) | `thm3_1_sensitivity`, `thm3_1_alpha_differentiable`, `thm3_1_alpha_frechet` | the first theorem is for a given differentiable branch of eigenpairs. The other two need no branch, but a simple leading eigenvalue with a strict gap |
+| 3 (2) | `thm3_2_sparse` | the linear term only |
+| 3 (3)(a) | `thm3_3a_radius`, `thm3_3a_destabilization` | $-I+gW$ is Hurwitz, and a change $\Delta$ destabilizes if $-I+g(I+\Delta)W$ is not. This is the network with equal time constants |
+| 3 (3)(b), Eq. (13) | `thm3_3b_rank_k` | $-I+gW$ is Hurwitz. One neuron: there is a real root exactly if $M_{ii}(0)\ne0$, and a positive one exactly if $M_{ii}(0)>0$. A uniform boost: the least positive root exists if $M_{SS}(0)$ has a positive real eigenvalue |
+| 4 (1) | `thm4_1_modular` | no module is empty, $\hat\mu_{D_a}(W_{aa})<1/g$ for each module, and the comparison matrix with the entries $\hat\mu_{D_a}(W_{aa})-1/g$ and $\lVert D_aW_{ab}D_b^{-1}\rVert_2$ is Hurwitz |
+| 4 (2)(a), Eq. (14) | `thm4_2a_steady` | $g\,\hat\mu_D(W_{PP})<1$. It compares two given equilibria of the periphery with the same own drive, under two vectors of central rates |
+| 4 (2)(b), Eq. (15) | `thm4_2b_dynamic` | $g\,\hat\nu_D(W_{PP})<1$. It compares two given solutions of the periphery with the same own drive, under two time-dependent central rates. The upper limits have values in $[0,\infty]$ |
 
-- **Theorem 1(5), equation (6):** the certificate `U_diag(W; D)` bounds `μ̂_D(W)` and `μ_{2,diag}(W)` strictly from above.
-- **Corollary 1, equation (11):** `P = D P_D D ≻ 0`, the strict pencil inequality, `α_max(W) < U_L`, and exponential stability of `τż = (−I + gW)z` for every `g ∈ (0, 1/U_L]` (every `g > 0` when `U_L ≤ 0`).
+**The two peripheral bounds in words.** Fix a positive scaling D of the peripheral neurons, and let $\Delta u$ be the difference of the central rates. In Eq. (14) the difference of the peripheral rates is at most $g/(1-g\hat\mu)$ times $\|DW_{PC}\Delta u\|_2$ in the norm $\|D\,\cdot\,\|_2$, and the difference of the states at most $1+g\hat\nu/(1-g\hat\mu)$ times this number. In Eq. (15) the upper limit of $\|D(x(t)-y(t))\|_2$ for $t\to\infty$ is at most $\sqrt{\tau_{\max}/\tau_{\min}}/(1-g\hat\nu)$ times the upper limit of $\|DW_{PC}\Delta u(t)\|_2$.
 
-## Inputs taken as given
+## How the proofs go
 
-- **Floating-point arithmetic.** IEEE-754 arithmetic is outside this formalization. In Theorem 1(5) and Corollary 1, the conclusions of Higham's backward-error analysis of Cholesky factorization (N. J. Higham, *Accuracy and Stability of Numerical Algorithms*, 2nd ed., Theorem 10.3) and of the matrix-formation rounding analysis enter as explicit hypotheses on the computed matrices. The Lean theorems prove the exact real-arithmetic deductions that turn them into certified bounds.
+1. **Eq. (5).** For $t>\rho(|W|)$ there are positive vectors r, l with $|W|r\le tr$ and $|W|^\top l\le tl$, from the resolvent of $|W|$. They give a scaling, and Schur's test gives the bound t. The paper uses Perron vectors of $|W|+\varepsilon\mathbf 1\mathbf 1^\top$.
+2. **Theorem 1 (3).** In the variable $x+c\,\varphi(x)$ the equation for the equilibrium becomes strongly monotone and Lipschitz, so Banach's fixed point theorem applies. The paper uses the Brouwer degree. The solutions on $[0,\infty)$ are put together from local ones of equal length, because the right-hand side is globally Lipschitz. The decay comes from the Lyapunov function of the paper.
+3. **Theorem 2.** The theorem of Perron and Frobenius in its weak form, and the case of Wielandt's theorem that compares W with $|W|$ for real signs, are proved here. The general theorem of Wielandt with complex phases is not stated.
+4. **Theorem 3.** The determinants come from factoring the perturbed matrix. The infimum over all destabilizing perturbations agrees with the one over crossings of the imaginary axis, because the eigenvalues depend continuously on the perturbation.
+5. **Theorem 4.** A Hurwitz comparison matrix has positive vectors that give the weights of the modules. The dynamic bound uses a differential inequality for $\|DT^{1/2}(x-y)\|_2^2$.
 
-## Where a Lean proof takes another route
+## Where Lean and the paper differ
 
-- **Theorem 1(1), `μ_{norm,diag}(W) ≤ ρ(|W|)`.** The paper uses Perron vectors of `|W| + ε𝟏𝟏ᵀ`. The Lean proof uses, for each `t > ρ(|W|)`, positive vectors `r, ℓ` with `|W| r ≤ t r` and `|W|ᵀ ℓ ≤ t ℓ` (from the resolvent of `|W|`), and the same Schur test.
-- **Theorem 1(3), existence of the equilibrium.** The paper uses Brouwer degree. The Lean proof writes the equilibrium equation in the variable `t = x + cφ(x)`, shows that the resulting map is strongly monotone and Lipschitz for a suitable `c`, and applies Banach's fixed-point theorem.
-- **Perron's and Wielandt's theorems.** The weak Perron–Frobenius theorem (`ρ(A)` is an eigenvalue of every nonnegative `A`) and the related positive-resolvent argument (positive vectors `r` with `A r ≤ t r` for `t > ρ(A)`), used in Theorems 1(1), 1(6), 2(2) and 4(1), and the instance of Wielandt's theorem (R. A. Horn and C. R. Johnson, *Matrix Analysis*, 2nd ed., Theorem 8.4.5) used in Theorem 2(2), are proved in this folder.
+- **Solutions.** The paper also allows drives that are only locally integrable, with solutions in the sense of almost every time. Lean has right derivatives at every time.
+- **Rounding.** Lean has numbers for the rounding bounds as hypotheses. The constants $\gamma_k$ and the formulas for $\epsilon_H$ and $\epsilon_M$ do not appear.
+- **Theorem 1 (6).** The sets E and I need not be the two parts of a Dale partition.
+- **Theorem 3 (3).** The smallest amplitudes are infima. It is not stated that they are attained.
 
-## What is outside the formalization
+## What is not covered
 
-- The numerical results of Section 4 (certified values, Lanczos estimates, spiking simulations and permutation statistics): they are outputs of computer runs on connectome data.
-- IEEE-754 floating-point arithmetic itself, the constants `γ_k` and the formation-error formula `ε_H` (see "Inputs taken as given").
-- Almost-everywhere solutions for drives that are only locally integrable (Theorems 1(4) and 4(2)(b) are proved for the solutions described above).
-- The example, asserted inside the proof of Theorem 1(6), of a 4×4 zero-diagonal Dale matrix with `F(W) < 𝓗(W)`.
+- The numerical results of Section 4 and the data of Section 3: they are outputs of computer runs, not theorems.
+- Computer arithmetic itself.
+- The remark in the proof of Theorem 1 (6) that $F(W)<\mathcal H(W)$ occurs for a 4 × 4 matrix, and the remark in Theorem 3 (3)(b) that an oscillation can come before the static singularity.
 
-## How this release was checked
-
-- `bash scripts/check.sh` exits with the three lines shown in [README.md](README.md).
-- For each of the 37 theorems, `#print axioms` reports only `propext`, `Classical.choice` and `Quot.sound` (see [AUDIT.md](AUDIT.md) for all 37; `PrintAxioms.lean` prints ten of them). For the two theorems with the floating-point bounds as hypotheses, this concerns the deduction; the hypotheses themselves are not proved.
-- Lean's kernel replay re-checked every declaration of the library.
-- The exported declarations were checked again in seven checker runs, and all seven passed: Lean's kernel in default and paranoid mode, Lean4Lean, con-leche, con-ron, and NanoDa (the bundled version and version 0.4.32, two runs of one implementation).
-- `lake comparator`, in standard mode, in `--paranoid` mode, and in standard mode with NanoDa 0.4.32, ended with `Your solution is okay!` each time.
+Copyright (C) Dave Goel 2026–now. Licensed under the Apache License 2.0; see `../LICENSE`.
